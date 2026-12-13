@@ -7,16 +7,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -q VoxelWorld.zip -d proj
+          P=$(dirname "$(find proj -name settings.gradle.kts | head -1)")
+          echo "P=$P" >> $GITHUB_ENV
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - run: curl -L -o app/src/main/assets/three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+      - run: curl -L -o "$P/app/src/main/assets/three.min.js" https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug --no-daemon
+      - run: cd "$P" && gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: VoxelWorld-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.P }}/app/build/outputs/apk/debug/app-debug.apk
